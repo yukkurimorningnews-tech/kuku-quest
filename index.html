@@ -197,6 +197,7 @@ body.playing #app{padding:6px 10px}
 .arena.boss,.arena.champ,.arena.tower{background:linear-gradient(#d0bfff,#fff 60%,#b197fc 60%,#845ef7)}
 .arena.grunt{background:linear-gradient(#dee2e6,#fff 60%,#adb5bd 60%,#868e96)}
 .arena.rival{background:linear-gradient(#ffe8cc,#fff 60%,#ffd8a8 60%,#ffc078)}
+.eqbig{font-size:2.2rem;color:#c92a2a;margin-top:4px;letter-spacing:.05em}.eqbig u{text-decoration:none;background:#ffe3e3;border-radius:6px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -351,8 +352,8 @@ function alertBox(t){const m=document.createElement('div');m.className='modal';m
 
 /* ===== せってい と セーブ ===== */
 const KEY='kuku-quest-v1',SKEY='kuku-quest-set',LKEY='kuku-quest-pics';
-let S=null,SET={bgm:true,speed:1,tmul:1,gateT:10};
-try{Object.assign(SET,JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){}
+let S=null,SET={bgm:true,speed:1,tmul:1,gateT:5,gv:2};
+try{const o=JSON.parse(localStorage.getItem(SKEY))||{};if(!o.gv){o.gateT=5;o.gv=2}Object.assign(SET,o)}catch(e){}
 function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify(SET))}catch(e){}}
 function hasSave(){try{return !!localStorage.getItem(KEY)}catch(e){return false}}
 function loadGame(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(S)hydrate();return !!S}
@@ -734,7 +735,7 @@ const PAPERS=['gy','kg'],HEAL=['kizu','ii','fk'],KEYI=[];
 ITEMS.gy={n:'がようし',p:200,d:'スケッチに つかう かみ（1かいで 1まい）'};
 ITEMS.kg={n:'きらきら がようし',p:500,d:'スケッチが うまく いきやすい かみ'};
 function saveRep(k,v){if(k==='img'&&this&&this.src)return undefined;return v}
-function hydrate(){if(!S.seen)S.seen={};if(!S.caught)S.caught={};(S.mons||[]).forEach(m=>{if(m.src&&!m.img)m.img=keyImg(m.src)||''})}
+function hydrate(){if(!S.seen)S.seen={};if(!S.hg)S.hg={};if(!S.flags)S.flags={};if(!S.caught)S.caught={};(S.mons||[]).forEach(m=>{if(m.src&&!m.img)m.img=keyImg(m.src)||''})}
 
 /* --- とりこんだ え（セーブとは べつに ほぞん。じどうで けさない） --- */
 let LIB=null,ROS=null;
@@ -1060,7 +1061,7 @@ const CANVAS_LV=[5,9,14,19,24,29,34,39,44,49];
 const danOf=i=>ORDER[Math.max(0,Math.min(8,i-1))];
 const learned=i=>ORDER.slice(0,Math.max(1,Math.min(9,i)));
 const danList=ds=>ds.join('・')+'の'+W_DAN;
-function newGame(){return{v:1,map:'t0',x:9,y:8,dir:'u',gold:300,items:{kizu:3,gy:5},seen:{},caught:{},mons:[],party:[],badges:0,canvas:0,pending:0,flags:{},picked:{},beaten:{},center:{map:'C0',x:5,y:4},league:0,cleared:0,steps:0,auto:false,hm:{},miss:{},ta:{},mole:{},cards:{},quiz:{},doors:{},wins:0,okTotal:0}}
+function newGame(){return{v:1,map:'t0',x:9,y:8,dir:'u',gold:300,items:{kizu:3,gy:5},seen:{},caught:{},mons:[],party:[],badges:0,canvas:0,pending:0,flags:{},picked:{},beaten:{},center:{map:'C0',x:5,y:4},league:0,cleared:0,steps:0,auto:false,hm:{},hg:{},miss:{},ta:{},mole:{},cards:{},quiz:{},doors:{},wins:0,okTotal:0}}
 
 /* --- みため --- */
 Object.assign(LK,{
@@ -1263,8 +1264,8 @@ function intMap(k,i){const tp=INT[k];const g=tp.map(r=>r.split(''));const r=rng(
  if(k==='k'){const f=i;
   if(f>=1&&f<=9){const d=ORDER[f-1];m.npcs.push({id:'kg'+f,get x(){return S.beaten['kg'+f]?7:5},set x(v){},y:2,dir:'d',look:Object.assign(randLook(r),{cape:['#e03131','#1c7ed6','#2f9e44','#fab005','#7048e8','#e64980','#495057','#0ca678','#f76707'][f-1]}),kind:'tower',f,
    trainer:{name:`${f}かいの まもりびと`,team:[[[16,17,18,13,14,15,21,12,10][f-1],52+f*2]],money:1000+f*200,sight:0,dans:[d],tq:3.5,minOk:9,bgm:'leader',order:'rand',pre:[`まもりびと「ここは ${f}かい。${danN(d)}の しれんじゃ。」`,`まもりびと「${danN(d)}を 9もん ぜんぶ、すばやく こたえて みせよ！」`],post:[`まもりびと「みごと！ ${danN(d)}は かんぺきじゃ。うえへ すすむが よい。」`]}})}
-  if(f===10)m.npcs.push({id:'kking',get x(){return S.beaten.kking?7:5},set x(v){},y:2,dir:'d',look:LK.king,kind:'tower',f,trainer:{name:'くくキング',team:[[27,66],[18,67],[16,68]],money:10000,sight:0,dans:ORDER.slice(),tq:3,minOk:8,bgm:'boss',gim:['bonus'],pre:['くくキング「わしは くくキング！ この とうの てっぺんを まもる もの。」',`くくキング「ぜんぶの ${W_DAN}、3びょうで こたえられるか？」`],post:['くくキング「すばらしい！ きみこそ ほんものの くくマスターじゃ！」','くくキング「…じつは、この うえに もっと つよい ひとが おるのじゃが…」']}});
-  if(f===11){m.g[1][5]='X';m.npcs.push({id:'tsuyo',x:5,y:2,dir:'d',look:LK.sensei,kind:'tower',f,trainer:{name:R('強杉','つよすぎ')+'せんせい',team:[[28,70]],money:20000,sight:0,dans:ORDER.slice(),tq:2,minOk:40,bgm:'boss',pre:['？？？「…よく ここまで きたね。」',`${R('強杉','つよすぎ')}せんせい「わたしは ${R('強杉','つよすぎ')}せんせい。${W_KUKU}は 1びょうで こたえる ものだよ。」`,'せんせい「2びょう あげよう。40もん、こたえて ごらん。」'],post:['せんせい「…まいった。きみは '+W_KUKU+'の たつじんだ。」','せんせい「この メダルを あげよう。」']}})}
+  if(f===10)m.npcs.push({id:'kking',get x(){return S.beaten.kking?7:5},set x(v){},y:2,dir:'d',look:LK.king,kind:'tower',f,trainer:{name:'くくキング',team:[[27,66],[18,67],[16,68]],money:10000,sight:0,dans:ORDER.slice(),tq:3,minOk:8,need:15,maxMiss:5,bgm:'boss',gim:['bonus'],pre:['くくキング「わしは くくキング！ この とうの てっぺんを まもる もの。」',`くくキング「ぜんぶの ${W_DAN}、3びょうで こたえられるか？」`],post:['くくキング「すばらしい！ きみこそ ほんものの くくマスターじゃ！」','くくキング「…じつは、この うえに もっと つよい ひとが おるのじゃが…」']}});
+  if(f===11){m.g[1][5]='X';m.npcs.push({id:'tsuyo',x:5,y:2,dir:'d',look:LK.sensei,kind:'tower',f,trainer:{name:R('強杉','つよすぎ')+'せんせい',team:[[28,70]],money:20000,sight:0,dans:ORDER.slice(),tq:2,minOk:40,need:30,maxMiss:5,bgm:'boss',pre:['？？？「…よく ここまで きたね。」',`${R('強杉','つよすぎ')}せんせい「わたしは ${R('強杉','つよすぎ')}せんせい。${W_KUKU}は 1びょうで こたえる ものだよ。」`,'せんせい「2びょう あげよう。40もん、こたえて ごらん。」'],post:['せんせい「…まいった。きみは '+W_KUKU+'の たつじんだ。」','せんせい「この メダルを あげよう。」']}})}
   m.exitTo=f===1?{map:'t10',x:10,y:1,dir:'d'}:{map:'k'+(f-1),x:5,y:3,dir:'d'};if(f<11)m.warps={'5,1':{map:'k'+(f+1),x:5,y:6,dir:'u',need:f===10?'kking':'kg'+f}}}
  return m}
 function houseNpc(i,r){const L=randLook(r);
@@ -1328,8 +1329,7 @@ function arrive(){const m=getMap(S.map);S.steps++;if(S.steps%15===0)save();
 function edgeExit(dy){const m=getMap(S.map);FV.held=null;
  if(m.k==='d'){if(dy>0){const b=m.back;return warp(b.map,b.x,b.y,'d')}return}
  if(dy<0){if(m.k==='t'){if(m.i===0&&!S.mons.length)return say([`${SS()}から キャンバスを もらってから いこう！`,'ひだりうえの けんきゅうじょに いるよ。']);
-   if(m.i>=1&&m.i<=9&&!gateOK(m.i))return gateTalk(m.i);
-   if(m.i>=1&&m.i<=9&&!S.flags['g'+m.i]){S.flags['g'+m.i]=1;save();const L=LK.gate;return say([`もんばん「りっぱ！ ${danN(danOf(m.i))}マスターだね！」`,'もんばん「とおって よし！ きを つけてね。」'],()=>warp('r'+(m.i+1),S.x,getMap('r'+(m.i+1)).h-1),L)}
+   if(m.i>=1&&m.i<=9&&!gateOK(m.i)){if(!gateReady(m.i))return gateTalk(m.i);const i=m.i;return gateExam(i,()=>warp('r'+(i+1),S.x,getMap('r'+(i+1)).h-1))}
    if(m.i===10){if(!S.cleared)return say(['この さきは くくの とう。','くくマスターに なったら のぼれるよ。']);return warp('k1',5,6,'u')}
    return warp('r'+(m.i+1),S.x,getMap('r'+(m.i+1)).h-1)}
   return warp('t'+m.i,S.x,getMap('t'+m.i).h-1)}
@@ -1341,18 +1341,27 @@ function enterDoor(t){const m=getMap(S.map);let k=t;
 function exitInt(){const m=getMap(S.map);if(m.exitTo){const e=m.exitTo;return warp(e.map,e.x,e.y,e.dir)}const d=DOORPOS[m.k];if(m.k==='L')S.league=0;warp('t'+m.i,d[0],d[1]+1,'d')}
 
 /* --- もんばん --- */
-function hmOK(k){return S.hm&&S.hm[k]!=null&&S.hm[k]<=(SET.gateT||10)}
-function gateOK(i){const d=danOf(i);return S.badges>=i&&['up','down','rand'].every(t=>hmOK('d'+d+'-'+t))}
+// もんばん：💮は「${gateT()}びょう いない・まちがい 0」で とった もの（S.hg）だけ かぞえる。きゅうルールの 💮（S.hm だけ）は かぞえない
+function hmOK(k){return S.hg&&S.hg[k]!=null&&S.hg[k]<=gateT()}
+function gateReady(i){const d=danOf(i);return S.badges>=i&&['up','down','rand'].every(t=>hmOK('d'+d+'-'+t))}
+function gateOK(i){return !!S.flags['g'+i]}
 function gateTalk(i){const d=danOf(i),L=LK.gate,c=t=>hmOK('d'+d+'-'+t)?'💮':'⬜';
  say([`もんばん「ここは ${TOWNS[i].n}の もん。」`,`もんばん「${danN(d)}を ほんとうに おぼえた ひとだけ とおれるよ。」`,
-  `📖 ${W_SHU}（${danN(d)}）<br>あがり ${c('up')}　さがり ${c('down')}　ランダム ${c('rand')}${(SET.gateT||10)<10?`<br><small>${SET.gateT}びょう いないで ぜんぶ せいかい</small>`:''}<br>🏅 ジムバッジ ${S.badges>=i?'✅':'⬜'}`,
+  `📖 ${W_SHU}（${danN(d)}）<br>あがり ${c('up')}　さがり ${c('down')}　ランダム ${c('rand')}<br><small>${gateT()}びょう いないで ひとつも まちがえずに</small><br>🏅 ジムバッジ ${S.badges>=i?'✅':'⬜'}`,
+  `もんばん「ぜんぶ そろったら、さいごに ${danN(d)} 9もんの テストを するよ。」`,
   `もんばん「${W_SHU}は メニューの 📖${W_SHU} か、センターの しゅぎょうマシンで できるよ。がんばって！」`],null,L)}
-
+// さいごの テスト：その だんの 9もん ばらばら、まちがい 0、1もん gateT びょう
+function gateExam(i,go){const d=danOf(i),L=LK.gate;
+ say([`もんばん「💮が ぜんぶ そろったね！ さいごの テストだ。」`,`もんばん「${danN(d)}を 9もん、ばらばらに だすよ。${gateT()}びょう いないで ひとつも まちがえずに こたえてね！」`],()=>{
+  const qs=shuffle([1,2,3,4,5,6,7,8,9]).map(b=>[d,b]);
+  startTrain('gate',`🚪 もんばんの テスト（${danN(d)}）`,qs,{time:gateT(),stopOnMiss:1,bgm:'leader',done:(ok,n)=>{if(ok<0){field();return}
+   if(ok===n){S.flags['g'+i]=1;save();MUS.cur=null;playBgm('win');field();setTimeout(()=>say([`もんばん「りっぱ！ ${danN(d)}マスターだね！」`,'もんばん「とおって よし！ きを つけてね。」'],go||null,L),250)}
+   else{const q=TR&&TR.q;save();field();setTimeout(()=>say([`もんばん「おしい！ ${q?`${q.a}×${q.b}＝${q.a*q.b}`:''} を もういちど れんしゅう してから きてね。」`,`もんばん「${W_SHU}の 💮は そのままだよ。じゅんびが できたら いつでも おいで！」`],null,L),250)}}})},L)}
 /* --- はなしかける --- */
 function talk(n){const fd={u:'d',d:'u',l:'r',r:'l'}[S.dir];if(!n.trainer||n.kind!=='boss')n.dir=fd;const txt=typeof n.text==='function'?n.text():n.text;
  if(n.kind==='nurse')return center(n);if(n.kind==='clerk')return say(['いらっしゃいませ！'],()=>shop(),n.look);
  if(n.kind==='master')return master(n);if(n.kind==='leader')return leader(getMap(S.map).i,n);if(n.kind==='big4')return league(n);
- if(n.kind==='gate')return gateOK(getMap(S.map).i)?say(['もんばん「とおって いいよ！ がんばってね。」'],null,n.look):gateTalk(getMap(S.map).i);
+ if(n.kind==='gate'){const gi=getMap(S.map).i;return gateOK(gi)?say(['もんばん「とおって いいよ！ がんばってね。」'],null,n.look):gateReady(gi)?ask('もんばんの さいごの テストを うける？',()=>gateExam(gi)):gateTalk(gi)}
  if(n.kind==='hmsensei')return hmSensei(n);if(n.kind==='mama')return mama(n);if(n.kind==='cards')return cardMan(n);if(n.kind==='kidmom')return kidMom(n);if(n.kind==='lostkid')return lostKid(n);
  if(n.kind==='gift6')return gift6(n);if(n.kind==='weakdojo')return weakDojo(n);if(n.kind==='zukanrate')return zukanRate(n);if(n.kind==='quiz')return quizNpc(n);
  if(n.kind==='mole')return say(['くく もぐらたたき へ ようこそ！'],()=>moleSel(),n.look);if(n.kind==='tatk')return say(['くく タイムアタック へ ようこそ！'],()=>taSel(),n.look);
@@ -1365,7 +1374,7 @@ function startTrainer(n,spot){const tr=n.trainer;if(!aliveParty().length)return 
  if(n.home===undefined&&tr.sight){n.home=[n.x,n.y]}
  say(tr.pre,()=>{const foes=teamOf(tr,n);const m=getMap(S.map);
   const kind=n.kind==='boss'?'boss':n.kind==='rival'?'rival':n.kind==='tower'?'tower':n.grunt?'grunt':'trainer';
-  rpgBattle({kind,foes,title:tr.name,look:n.look,bgm:tr.bgm||(n.grunt?'hideout':'battle'),dans:tr.dans||[danOf(m.area||1)],tq:tr.tq||areaTq(m.area||1),gim:tr.gim||[],minOk:tr.minOk,order:tr.order,onWin:()=>{S.beaten[n.id]=1;S.gold+=tr.money||0;
+  rpgBattle({kind,foes,title:tr.name,look:n.look,bgm:tr.bgm||(n.grunt?'hideout':'battle'),dans:tr.dans||[danOf(m.area||1)],tq:tr.tq||areaTq(m.area||1),gim:tr.gim||[],minOk:tr.minOk,maxMiss:tr.maxMiss,need:tr.need,order:tr.order,onWin:()=>{S.beaten[n.id]=1;S.gold+=tr.money||0;
    if(n.id==='mazetta')S.flags.d3=1;if(n.id==='guru')S.flags.d6=1;if(n.id==='tsuyo'){S.flags.medal=1}
    save();field();
    const extra=n.id==='mazetta'?[['ミツル「ありがとう！ くくストーンが もどったよ！」','ミツル「ジムで まってる。'+danN(3)+'で しょうぶだ！」'],LEADER_LK[3]]:n.id==='guru'?[['ナナじい「たすかったわい！ くくストーンも ぶじじゃ。」','ナナじい「ジムで まっとるぞ。」'],LEADER_LK[6]]:n.id==='boss'?[['おくの まぜまぜマシーンを こわそう！'],null]:n.id==='tsuyo'?[['🥇 くくマスターの きんメダルを もらった！','タイトルに メダルが かざられるよ。'],null]:n.id==='kking'?[['💰 たくさんの ゴールドを もらった！','てっぺんの かいだんが ひかっている…'],null]:null;
@@ -1383,7 +1392,7 @@ function master(n){const L=LK.master;
  if(S.cleared)return say([`${SS()}「くくマスター おめでとう！ わしの じまんじゃ。」`,`${SS()}「くくのみやこの きたに ある くくの とうは のぼったかな？」`].concat(nx?[`${SS()}「ずかんは ${nc}たい。${nx[0]}たいに なったら また きておくれ。」`]:[]),null,L);
  say([`${SS()}「ずかんは いま ${nc}たい。${nx?nx[0]+'たい あつめたら ごほうびを あげよう。':'ぜんぶ あつめたのか！ すごい！'}」`,`${SS()}「まちの もんばんは、${W_SHU}の 💮と ジムバッジが ないと とおして くれないぞ。」`],null,L)}
 function leader(i,n){const T=TOWNS[i],L=LEADER_LK[i];
- if(S.badges>=i)return say([`${T.L}「${T.badge}は もう わたしたよ。つぎの まちで がんばって！」`].concat(gateOK(i)?[]:[`${T.L}「もんばんに とおして もらうには、${W_SHU}で ${danN(T.dan)}の あがり・さがり・ランダムを ぜんぶ 💮に しよう！」`]),null,L);
+ if(S.badges>=i)return say([`${T.L}「${T.badge}は もう わたしたよ。つぎの まちで がんばって！」`].concat(gateOK(i)?[]:[`${T.L}「もんばんに とおして もらうには、${W_SHU}で ${danN(T.dan)}の あがり・さがり・ランダムを ぜんぶ 💮に して、もんばんの テストに ごうかく しよう！」`]),null,L);
  if(i>S.badges+1)return say([`${T.L}「まずは まえの まちの バッジを もってきてね。」`],null,L);
  if(!aliveParty().length)return say(['げんきな なかまが いないよ。センターで やすもう！']);
  say(T.pre(T.dan).map(s=>`${T.L}「${s.replace(/^.*?「|」$/g,'')}」`),()=>{
@@ -1451,11 +1460,16 @@ let B=null,BTOKEN=0,INP='',ONANS=null;
 const wait=ms=>sleep(ms);
 function stopBattle(){BTOKEN++;if(B){B.over=true;if(B.iv)clearInterval(B.iv)}if(typeof TR!=='undefined'&&TR&&TR.iv){clearInterval(TR.iv)}ONANS=null;document.body.classList.remove('playing')}
 function mkF(o,lv,mon){const s=scaled(o.st,lv);return{name:o.name,img:o.img,lv,mon,el:s.el,el2:s.el2,mhp:s.hp,hp:mon?mon.hp:s.hp,atk:s.atk,def:s.def,mag:s.mag,spd:s.spd,bar:0,down:0,shield:false,okN:0}}
-const KIND={wild:{eg:.25,min:3,mul:.9,exp:1},trainer:{eg:.28,min:3,mul:1,exp:1.5},grunt:{eg:.28,min:3,mul:1,exp:1.5},rival:{eg:.3,min:4,mul:1.05,exp:1.6},leader:{eg:.3,min:5,mul:1.1,exp:1.8},boss:{eg:.34,min:5,mul:1.15,exp:1.8},league:{eg:.36,min:6,mul:1.2,exp:2},champ:{eg:.38,min:6,mul:1.25,exp:2.2},tower:{eg:.4,min:9,mul:1.2,exp:2}};
+// maxMiss: この かいすうを こえて まちがえると まけ（0=なし）／ need: さいごの 1たいを たおす まえに せいかいが ひつような ちがう もんだいの かず
+const KIND={wild:{eg:.25,min:3,mul:.9,exp:1},trainer:{eg:.28,min:3,mul:1,exp:1.5},grunt:{eg:.28,min:3,mul:1,exp:1.5},rival:{eg:.3,min:4,mul:1.05,exp:1.6,maxMiss:5,need:6},leader:{eg:.3,min:5,mul:1.1,exp:1.8,maxMiss:3,need:9},boss:{eg:.34,min:5,mul:1.15,exp:1.8,maxMiss:4,need:12},league:{eg:.36,min:6,mul:1.2,exp:2,maxMiss:4,need:12},champ:{eg:.38,min:6,mul:1.25,exp:2.2,maxMiss:5,need:15},tower:{eg:.4,min:9,mul:1.2,exp:2,maxMiss:4,need:9}};
+const WRONG_MUL=2.6,MZ_WEAK=.65,WEAK_P=.25;
 const elM=(a,d)=>{const v=elMul(a,d);return v>1?1.25:v<1?.85:1};
 function rpgBattle(o){FV=null;stopBattle();const team0=aliveParty();if(!team0.length)return field();
  const K=KIND[o.kind]||KIND.trainer;
  B=Object.assign({log:[],over:false,tok:BTOKEN,K,qn:0,combo:0,mg:0,eg:0,gim:[],dans:[5],tq:8,lock:true,paused:0,q:null,skTry:0},o);B.minOk=o.minOk||K.min;
+ B.maxMiss=o.maxMiss!=null?o.maxMiss:(K.maxMiss||0);B.mistakes=0;B.okSet=new Set();B.missSet=new Set();B.reask=null;B.flee=false;
+ B.mz=o.kind==='grunt'||o.kind==='boss';B.need=Math.min(o.need!=null?o.need:(K.need||0),uniq(B.dans).length*9);
+ if(o.kind==='leader'&&!B.gim.includes('order')&&!B.order)B.order='rand';
  B.teams=[team0.map(m=>mkF(m,m.lv,m)),o.foes.map(f=>Object.assign(mkF(f,f.lv),{key:f.key,rare:f.rare}))];
  B.f=[B.teams[0][0],B.teams[1][0]];B.f[1].shield=B.gim.includes('shield');
  if(B.gim.includes('order')){const d=B.dans[0];B.seqMk=()=>[1,2,3,4,5,6,7,8,9,9,8,7,6,5,4,3,2,1]}
@@ -1464,6 +1478,8 @@ function rpgBattle(o){FV=null;stopBattle();const team0=aliveParty();if(!team0.le
  playBgm(o.bgm||'battle');renderBattle();
  addLog(o.kind==='wild'?`やせいの ${esc(B.f[1].name)}（Lv${B.f[1].lv}）が とびだしてきた！`:`${o.title}が しょうぶを しかけてきた！`);
  addLog(`いけ！ ${esc(B.f[0].name)}！ ${danList(uniq(B.dans))}で たたかうよ！`);
+ if(B.mz&&pickWeak(uniq(B.dans))){const boss=/ゴチャマゼ/.test(o.title||'');addLog(boss?'ゴチャマゼ「おまえの にがてな もんだいは おみとおしだ！」':`${(o.title||'').replace(/^まぜまぜだんの /,'')}「おまえの にがてな もんだいは しらべて あるぞ！」`)}
+ if(B.maxMiss)addLog(`⚠️ ${B.maxMiss+1}かい まちがえると まけ！${B.need?` ${B.need}しゅるいの もんだいに せいかい しよう！`:''}`);
  const tok=B.tok;B.iv=setInterval(()=>bTick(tok),50);
  setTimeout(()=>{if(B&&B.tok===tok&&!B.over)nextQ()},1100)}
 const uniq=a=>[...new Set(a)];
@@ -1471,7 +1487,7 @@ function renderBattle(){document.body.classList.add('playing');
  const sk=B.kind==='wild';
  $app.innerHTML=`<div class="play kb"><div class="pane">
  <div class="kbtop">${B.title?`<span class="chip" style="background:#495057">${B.title}</span>`:''}<span class="chip" style="background:#1c7ed6">✖️ ${uniq(B.dans).length>4?'ぜんぶの '+W_DAN:danList(uniq(B.dans))}</span>
- <span class="sp"></span><button class="tog c3" id="itb" onpointerdown="event.preventDefault();bItems()">🎒</button>${sk?`<button class="tog c1" id="skb" onpointerdown="event.preventDefault();bSketch()" disabled>✏️ スケッチ</button><button class="tog" onpointerdown="event.preventDefault();bRun()">🏃</button>`:''}</div>
+ <span class="chip" id="mm" style="background:#e64980;${B.maxMiss||B.need?'':'display:none'}">${mmTxt()}</span><span class="sp"></span><button class="tog c3" id="itb" onpointerdown="event.preventDefault();bItems()">🎒</button>${sk?`<button class="tog c1" id="skb" onpointerdown="event.preventDefault();bSketch()" disabled>✏️ スケッチ</button><button class="tog" onpointerdown="event.preventDefault();bRun()">🏃</button>`:''}</div>
  <div class="arena ${B.kind||''}"><div class="side l" id="s0"><div id="h0">${hud(0)}</div><img class="im" id="im0" src="${B.f[0].img}" alt=""></div>
  <div class="side r" id="s1"><div id="h1">${hud(1)}</div><img class="im" id="im1" src="${B.f[1].img}" alt="">${B.look?`<img class="trn" src="${charImg(B.look,'d')}" alt="">`:''}</div></div>
  <div class="log" id="log"></div></div>
@@ -1479,6 +1495,7 @@ function renderBattle(){document.body.classList.add('playing');
  <div id="q" class="q">…</div><div class="ansline"><span id="ql">=</span> <span id="ans" class="ans">？</span></div>
  <div class="tbar"><i id="tbar"></i></div><div id="msg" class="msg"></div></div>
  <div class="mrow" id="mrow">${magBtns()}</div>${keypad()}</div></div>`;showLog();fit()}
+function mmTxt(){if(!B)return '';const a=[];if(B.maxMiss)a.push('❤️'.repeat(Math.max(0,B.maxMiss-B.mistakes+1)));if(B.need)a.push(`📘 ${Math.min(B.okSet.size,B.need)}/${B.need}`);return a.join(' ')}
 function magBtns(){const f=B.f[0];return spells(f).map(e=>`<button class="magic c4" data-e="${e}" onpointerdown="event.preventDefault();bMagic('${e}')" ${B.mg>=1&&!B.lock?'':'disabled'}>${EL[e].ico} ${SPELL[e].n}<span class="mb"><i style="width:${Math.min(1,B.mg)*100}%"></i></span></button>`).join('')}
 function spells(f){return [f.el].concat(f.el2?[f.el2]:[])}
 function keypad(){return `<div class="kpad">${[7,8,9,4,5,6,1,2,3].map(n=>`<button class="k" onpointerdown="event.preventDefault();kp(${n})">${n}</button>`).join('')}<button class="k del" onpointerdown="event.preventDefault();kp('d')">けす</button><button class="k" onpointerdown="event.preventDefault();kp(0)">0</button><button class="k ok" onpointerdown="event.preventDefault();kp('o')">OK</button></div>`}
@@ -1491,7 +1508,7 @@ function hud(i){const f=B.f[i];const pc=Math.max(0,f.hp/f.mhp*100);
  return `<div class="hud"><div class="nm2">${esc(f.name)} Lv${f.lv} ${EL[f.el].ico} <span style="float:right;color:#e8590c">${balls(i)}</span></div><div class="hb"><i style="width:${pc}%;background:${pc>50?'#51cf66':pc>20?'#fcc419':'#fa5252'}"></i></div>
  <div style="font-size:.85em">HP <b>${Math.max(0,f.hp)}</b>/${f.mhp} <span class="buf">${bufs}</span></div></div>`}
 function updHud(){if(!B)return;for(let i=0;i<2;i++){const h=document.getElementById('h'+i);if(h)h.innerHTML=hud(i)}const e=document.getElementById('egb');if(e)e.style.width=Math.min(100,B.eg*100)+'%';
- const mr=document.getElementById('mrow');if(mr)mr.innerHTML=magBtns();const sk=document.getElementById('skb');if(sk)sk.disabled=!canSketch()||B.lock}
+ const mr=document.getElementById('mrow');if(mr)mr.innerHTML=magBtns();const sk=document.getElementById('skb');if(sk)sk.disabled=!canSketch()||B.lock;const mm=document.getElementById('mm');if(mm)mm.textContent=mmTxt()}
 function setSide(i){const im=document.getElementById('im'+i);if(im){im.classList.remove('ko');im.src=B.f[i].img}updHud()}
 function addLog(t){if(!B)return;B.log.push(t);if(B.log.length>2)B.log.shift();showLog()}
 function showLog(){const l=document.getElementById('log');if(l&&B)l.innerHTML=B.log.join('<br>')}
@@ -1508,23 +1525,32 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&e.target.closest&&e.target.closest('button'))e.preventDefault();lastTouch=n},{passive:false});
 
 /* --- もんだい --- */
-function genQ(){const ds=B.dans;let a,b;
+function pickHole(single,force){return force||Math.random()<.5?(single?2:(Math.random()<.5?1:2)):0}
+function genQ(){const ds=uniq(B.dans);let a,b;
  if(B.seq){if(!B.seq.length)B.seq=B.seqMk();b=B.seq.shift();a=ds[Math.floor(Math.random()*ds.length)]}
- else for(let t=0;t<30;t++){a=ds[Math.floor(Math.random()*ds.length)];b=1+Math.floor(Math.random()*9);if(!B.q||B.q.a!==a||B.q.b!==b)break}
- const h2=B.gim.includes('hole2'),h1=B.gim.includes('hole');const hole=h2?(Math.random()<.5?1:2):h1&&Math.random()<.35?(Math.random()<.5?1:2):0;
+ else{const w=Math.random()<(B.mz?MZ_WEAK:WEAK_P)?pickWeak(ds,B.q):null;
+  if(w){a=w[0];b=w[1]}else for(let t=0;t<30;t++){a=ds[Math.floor(Math.random()*ds.length)];b=1+Math.floor(Math.random()*9);if(!B.q||B.q.a!==a||B.q.b!==b)break}}
+ // 1つの だんだけの ときは □は かならず かける かず（みぎ）。ひだりの □は まぜた だんの ときだけ
+ const single=ds.length===1,h2=B.gim.includes('hole2'),h1=B.gim.includes('hole');
+ const hole=h2?pickHole(single,1):h1&&Math.random()<.35?pickHole(single,1):0;
  const bonus=B.gim.includes('bonus')?(B.qn%4===3):(B.kind!=='tower'&&Math.random()<.07);
  return{a,b,hole,bonus,ans:hole===1?a:hole===2?b:a*b}}
+function eqStr(q){return q.hole?`${q.hole===1?'<u>'+q.a+'</u>':q.a} × ${q.hole===2?'<u>'+q.b+'</u>':q.b} ＝ ${q.a*q.b}`:`${q.a} × ${q.b} ＝ ${q.a*q.b}`}
 function qHTML(q){const H='<span class="hole">□</span>';return q.hole===1?`${H} × ${q.b} = ${q.a*q.b}`:q.hole===2?`${q.a} × ${H} = ${q.a*q.b}`:`${q.a} × ${q.b}`}
 function qTime(){let t=B.tq*(SET.tmul||1);if(B.gim.includes('speedup'))t*=Math.max(.55,1-.035*B.qn);if(B.q&&B.q.hole)t+=1.5*(SET.tmul||1);return t*1000}
-function nextQ(){if(!B||B.over)return;B.q=genQ();B.qn++;INP='';showInp();const q=document.getElementById('q');if(!q)return;
+function nextQ(){if(!B||B.over)return;if(!B.reask&&B.q&&B.q.re&&!B.q.done)B.reask=B.q;B.q=B.reask?Object.assign({},B.reask,{re:1,bonus:false,done:false}):genQ();B.reask=null;B.qn++;INP='';showInp();const q=document.getElementById('q');if(!q)return;
  q.innerHTML=qHTML(B.q);document.getElementById('ql').innerHTML=B.q.hole?'<span class="hole">□</span> =':'=';
- const qb=document.getElementById('qb');qb.classList.toggle('bonus',!!B.q.bonus);document.getElementById('qbn').innerHTML=B.q.bonus?'⭐ ボーナス もんだい！':'';
+ const qb=document.getElementById('qb');qb.classList.toggle('bonus',!!B.q.bonus);document.getElementById('qbn').innerHTML=B.flee?'🏃 にげる もんだい！ せいかいで にげられる':B.q.re?'🔁 もういちど！':B.q.bonus?'⭐ ボーナス もんだい！':'';
  setMsg('');B.tl=qTime();B.t0=performance.now();B.lock=false;ONANS=bAnswer;updHud()}
 function bTick(tok){if(!B||B.tok!==tok||B.over){return}if(B.lock||B.paused||!B.q)return;const el=performance.now()-B.t0,r=1-el/B.tl;const bar=document.getElementById('tbar');if(bar){bar.style.width=Math.max(0,r*100)+'%';bar.style.background=r>.5?'#51cf66':r>.25?'#fcc419':'#fa5252'}
  if(r<=0){B.lock=true;ONANS=null;onWrong(true)}}
 function bAnswer(v){if(!B||B.lock||B.over)return;B.lock=true;ONANS=null;const el=performance.now()-B.t0;
  if(v===B.q.ans)onCorrect(el<Math.min(2600,B.tl*.45));else onWrong(false,v)}
-async function onCorrect(fast){const tok=B.tok,me=B.f[0],op=B.f[1],q=B.q;S.okTotal=(S.okTotal||0)+1;B.combo++;
+async function onCorrect(fast){const tok=B.tok,me=B.f[0],op=B.f[1],q=B.q;S.okTotal=(S.okTotal||0)+1;q.done=true;
+ if(q.re){setMsg(`⭕ そう！ ${eqStr(q)}　おぼえてね！`,'good');beep(660,.06);await wait(800);if(tok!==BTOKEN)return;return nextQ()}
+ recOk(q.a,q.b);B.okSet.add(q.a+'x'+q.b);
+ if(B.flee){B.flee=false;setMsg('⭕ せいかい！ にげるぞ！','good');return endRpg('run')}
+ B.combo++;
  setMsg(q.bonus?'⭐ ボーナス せいかい！':fast?'⚡ はやい！ せいかい！':'⭕ せいかい！ こうげき！','good');beep(880,.06);
  anim('s0','lunge-l');await wait(250);if(tok!==BTOKEN)return;
  let d=1.5*me.atk*me.atk/(me.atk+op.def)*(.9+Math.random()*.2)*elM(me.el,op.el)*1.35*(fast?1.5:1)*(q.bonus?2:1);
@@ -1536,12 +1562,17 @@ async function onCorrect(fast){const tok=B.tok,me=B.f[0],op=B.f[1],q=B.q;S.okTot
  B.eg+=egRate();updHud();if(B.eg>=1){B.eg-=1;await wait(250);if(tok!==BTOKEN)return;await foeAttack(1);if(tok!==BTOKEN||!B||B.over)return}
  await wait(250);if(tok!==BTOKEN)return;nextQ()}
 function egRate(){const me=B.f[0],op=B.f[1];return B.K.eg*Math.max(.75,Math.min(1.35,Math.sqrt(op.spd/Math.max(1,me.spd))))}
-async function onWrong(timeout){const tok=B.tok,q=B.q,op=B.f[1];B.combo=0;recMiss(q.a,q.b);
- setMsg(`${timeout?'⏰ じかんぎれ！':'❌ ざんねん…'}　${q.hole?`□ ＝ ${q.ans}（${q.a}×${q.b}＝${q.a*q.b}）`:`${q.a}×${q.b}＝${q.a*q.b}`}`,'bad');beep(200,.2);anim('qb','shake');
+async function onWrong(timeout){const tok=B.tok,q=B.q,op=B.f[1];B.combo=0;recMiss(q.a,q.b);B.mistakes++;B.missSet.add(q.a+'x'+q.b);
+ const fled=B.flee;B.flee=false;
+ setMsg(`${timeout?'⏰ じかんぎれ！':'❌ ざんねん…'}${fled?' にげられなかった！':''}<div class="eqbig">${eqStr(q)}</div>`,'bad');beep(200,.2);anim('qb','shake');updHud();
+ if(B.seq&&B.order==='rand'&&!q.re)B.seq.splice(Math.min(2,B.seq.length),0,q.b);
+ if(B.maxMiss&&B.mistakes>B.maxMiss){await wait(1500);if(tok!==BTOKEN)return;return endRpg('miss')}
+ if(B.maxMiss)addLog(`⚠️ あと ${B.maxMiss-B.mistakes+1}かい まちがえると まけ！`);
  if(B.gim.includes('heal')&&op.hp>0){const h=Math.round(op.mhp*.12);op.hp=Math.min(op.mhp,op.hp+h);num(1,h,1);addLog(`${esc(op.name)}は げんきに なった！`);updHud()}
- await wait(500);if(tok!==BTOKEN)return;await foeAttack(1.3);if(tok!==BTOKEN||!B||B.over)return;
- await wait(900);if(tok!==BTOKEN)return;nextQ()}
-async function hitFoe(dmg,mul){const op=B.f[1];if(op.hp-dmg<=0&&op.okN<B.minOk){dmg=Math.max(0,op.hp-1);addLog(`${esc(op.name)}は ねばっている！ あと ${B.minOk-op.okN}もん せいかいしよう！`)}
+ await wait(500);if(tok!==BTOKEN)return;await foeAttack(WRONG_MUL);if(tok!==BTOKEN||!B||B.over)return;
+ await wait(500);if(tok!==BTOKEN)return;B.reask=q;nextQ()}
+function needLeft(){const last=B.teams[1].filter(f=>f.hp>0).length<=1;return last&&B.need?Math.max(0,B.need-B.okSet.size):0}
+async function hitFoe(dmg,mul){const op=B.f[1];if(op.hp-dmg<=0&&(op.okN<B.minOk||needLeft()>0)){dmg=Math.max(0,op.hp-1);addLog(op.okN<B.minOk?`${esc(op.name)}は ねばっている！ あと ${B.minOk-op.okN}もん せいかいしよう！`:`${esc(op.name)}は ねばっている！ まだ こたえて いない もんだいが あと ${needLeft()}しゅるい！`)}
  op.hp=Math.max(0,op.hp-dmg);anim('im1','hit');num(1,dmg);beep(mul>1?300:240,.1);if(mul>1)addLog('こうかは ばつぐんだ！');updHud();await wait(380)}
 async function foeAttack(mult){const tok=B.tok,me=B.f[0],op=B.f[1];if(op.hp<=0||me.hp<=0)return;
  addLog(`${esc(op.name)}の こうげき！`);anim('s1','lunge-r');await wait(300);if(tok!==BTOKEN)return;
@@ -1560,11 +1591,16 @@ async function gainExp(foe){const base=Math.round(foe.lv*7*B.K.exp);
  if(B.kind==='wild')S.gold+=foe.lv*4}
 function syncHp(){B.teams[0].forEach(f=>{f.mon.hp=Math.max(0,Math.min(monMax(f.mon),f.hp))})}
 async function endRpg(res){B.over=true;ONANS=null;clearInterval(B.iv);syncHp();const tok=BTOKEN;
+ if(res==='miss'){MUS.cur=null;playBgm('lose');addLog(`まちがいが ${B.mistakes}かいに なった… きょうは ここまで！`);await wait(1500);if(tok!==BTOKEN)return;
+  const facts=[...B.missSet].map(k=>{const[a,b]=k.split('x').map(Number);return `${a}×${b}＝${a*b}`}),who=(B.title||'').replace(/^.* /,'');
+  S.league=0;healAll();const c=S.center;S.map=c.map;S.x=c.x;S.y=c.y;save();field();
+  setTimeout(()=>say(['💗 センターで みんなを げんきに したよ。',`${who}「まだ おぼえて いない もんだいが あるね。${facts.join('、')} を ${W_SHU} してから また おいで！」`,`📖 ${W_SHU}の「にがてを れんしゅう」で れんしゅう できるよ。きみなら できる！`]),300);return}
  if(res==='run'){addLog('うまく にげきれた！');save();await wait(700);if(tok!==BTOKEN)return;return field()}
  if(res==='win'){S.wins=(S.wins||0)+1;MUS.cur=null;playBgm('win');setMsg('🎉 かった！','good');if(B.kind==='wild')addLog(`💰 ${B.teams[1][0].lv*4}ゴールド ひろった！`);save();await wait(1300);if(tok!==BTOKEN)return;if(B.onWin)return B.onWin();return field()}
  MUS.cur=null;playBgm('lose');addLog('めのまえが まっしろに なった…');await wait(1500);if(tok!==BTOKEN)return;
+ const mf=[...B.missSet].slice(-6).map(k=>{const[a,b]=k.split('x').map(Number);return `${a}×${b}＝${a*b}`});
  S.gold=Math.floor(S.gold/2);S.league=0;healAll();const c=S.center;S.map=c.map;S.x=c.x;S.y=c.y;save();field();
- setTimeout(()=>say(['💗 センターで みんなを げんきに したよ。','ゴールドが はんぶんに なっちゃった…',`${W_SHU}で ${W_KUKU}を はやく こたえられるように なると、もっと つよく なれるよ！`]),300)}
+ setTimeout(()=>say(['💗 センターで みんなを げんきに したよ。','ゴールドが はんぶんに なっちゃった…'].concat(mf.length?[`まちがえた もんだい：${mf.join('、')}。${W_SHU}で れんしゅう しよう！`]:[]).concat([`${W_SHU}で ${W_KUKU}を はやく こたえられるように なると、もっと つよく なれるよ！`])),300)}
 
 /* --- まほう・どうぐ・にげる --- */
 function pauseQ(){if(B&&!B.paused)B.paused=performance.now()}
@@ -1594,24 +1630,31 @@ async function bUse(k,ix){closeBM();if(!B||B.over||!S.items[k])return;const tok=
  if(k==='fk')t.hp=Math.round(mx/2);else t.hp=Math.min(mx,t.hp+(k==='ii'?mx:Math.round(mx/2)));
  addLog(`🎒 ${ITEMS[k].n}を つかった！ ${esc(t.name)}が げんきに なった！`);if(t===B.f[0])num(0,'',1);beep(880,.12);updHud();await wait(700);if(tok!==BTOKEN)return;
  B.eg+=.4;updHud();if(B.eg>=1){B.eg-=1;await foeAttack(1);if(tok!==BTOKEN||B.over)return}nextQ()}
-async function bRun(){if(!B||B.over||B.lock||B.kind!=='wild')return;const tok=B.tok;B.lock=true;ONANS=null;
- if(Math.random()<.85)return endRpg('run');addLog('にげられなかった！');await wait(500);if(tok!==BTOKEN)return;await foeAttack(1);if(tok!==BTOKEN||B.over)return;nextQ()}
+// にげるには もんだいに 1もん せいかい（まちがえると にげられず こうげきを うける）
+function bRun(){if(!B||B.over||B.lock||B.kind!=='wild'||B.flee||B.paused)return;B.flee=true;B.reask=null;if(B.q)B.q.done=true;addLog('🏃 にげるには この もんだいに せいかい しよう！');nextQ()}
 
 /* ===================== しゅぎょう・ミニゲーム ===================== */
 const TIMES=[3,5,7,10],TYPE_N={up:'あがり',down:'さがり',rand:'ランダム'};
 let TR=null,TBACK=null,MSEL=new Set();
-function recMiss(a,b){if(!S)return;if(!S.miss)S.miss={};const k=a+'x'+b;S.miss[k]=Math.min(5,(S.miss[k]||0)+1)}
-function weakList(){return Object.entries(S.miss||{}).filter(([k,v])=>v>0).sort((x,y)=>y[1]-x[1]).map(([k])=>k.split('x').map(Number))}
+/* にがて きろく：S.miss[k]=まちがえた かず（1〜5）、S.mt[k]=さいごに まちがえた ばんごう（S.mseq）、S.ms[k]=そのあと れんぞく せいかい */
+const WEAK_OUT=4;
+function recMiss(a,b){if(!S)return;if(!S.miss)S.miss={};if(!S.mt)S.mt={};if(!S.ms)S.ms={};const k=a+'x'+b;S.miss[k]=Math.min(5,(S.miss[k]||0)+1);S.mseq=(S.mseq||0)+1;S.mt[k]=S.mseq;S.ms[k]=0}
+// れんぞくで WEAK_OUT かい せいかいすると にがてから はずれる（すこしずつ でにくく なる）
+function recOk(a,b){if(!S||!S.miss)return false;const k=a+'x'+b;if(!S.miss[k])return false;if(!S.ms)S.ms={};S.ms[k]=(S.ms[k]||0)+1;if(S.ms[k]>=WEAK_OUT){delete S.miss[k];delete S.ms[k];if(S.mt)delete S.mt[k];return true}return false}
+function weakW(a,b){const k=a+'x'+b,m=(S.miss||{})[k];if(!m||m<=0)return 0;const age=(S.mseq||0)-((S.mt||{})[k]||0);return m*(.5+.5*Math.exp(-age/15))*Math.max(0,1-((S.ms||{})[k]||0)/WEAK_OUT)}
+function pickWeak(ds,excl){const c=[];ds.forEach(a=>{for(let b=1;b<=9;b++){if(excl&&excl.a===a&&excl.b===b)continue;const w=weakW(a,b);if(w>0)c.push([a,b,w])}});if(!c.length)return null;let r=Math.random()*c.reduce((s,x)=>s+x[2],0);for(const x of c){r-=x[2];if(r<=0)return x}return c[c.length-1]}
+function weakList(){return Object.entries(S.miss||{}).filter(([k,v])=>v>0).map(([k])=>k.split('x').map(Number)).sort((x,y)=>weakW(y[0],y[1])-weakW(x[0],x[1]))}
+const gateT=()=>SET.gateT||5;
 function curArea(){const m=S&&getMap(S.map);return Math.min(9,Math.max(1,S.badges+1))}
-function hmMark(k){return S.hm&&S.hm[k]!=null?`<span class="hm">💮<small>${S.hm[k]}びょう</small></span>`:''}
+function hmMark(k){return S.hm&&S.hm[k]!=null?`<span class="hm">💮<small>${S.hm[k]}びょう</small>${typeof hmOK==='function'&&hmOK(k)?'🚪✅':''}</span>`:''}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function training(back){if(back)TBACK=back;FV=null;stopBattle();playBgm('center');if(!S.ttime)S.ttime=10;const cur=danOf(curArea());
+function training(back){if(back)TBACK=back;FV=null;stopBattle();playBgm('center');if(!S.ttime)S.ttime=gateT();const cur=danOf(curArea());
  const rows=ORDER.map(d=>`<tr class="${d===cur?'cur':''}"><th>${d===cur?'⭐':''}${danN(d)}</th>${['up','down','rand'].map(ty=>`<td><button onclick="playSingle(${d},'${ty}')">${TYPE_N[ty]}${hmMark('d'+d+'-'+ty)}</button></td>`).join('')}</tr>`).join('');
  const sel=ORDER.filter(d=>MSEL.has(d));const wk=weakList();
  const mixDone=Object.keys(S.hm||{}).filter(k=>k.startsWith('m-')).map(k=>`<span>💮 ${k.slice(2).split('.').join('・')}の${W_DAN}（${S.hm[k]}びょう）</span>`).join('');
  $app.innerHTML=`<div class="top"><button class="back" onclick="TBACK()">← もどる</button><h2>📖 ${W_SHU}</h2></div>
  <div class="info tr"><b>こたえる じかん</b>（1もん）<div class="row">${TIMES.map(t=>`<button class="${S.ttime===t?'on2':''}" onclick="S.ttime=${t};save();training()">${t}びょう</button>`).join('')}</div>
- <p class="sm">ぜんぶ せいかいで 💮！ まちの もんばんは、その まちの ${W_DAN}の あがり・さがり・ランダムの 💮を みせると とおして くれるよ${(SET.gateT||10)<10?`（${SET.gateT}びょう いないで 💮）`:''}。</p>
+ <p class="sm">ぜんぶ せいかいで 💮！ まちの もんばんは、その まちの ${W_DAN}の あがり・さがり・ランダムを <b>${gateT()}びょう いないで ひとつも まちがえずに</b> 💮に すると、さいごの テストを させて くれるよ。🚪✅ が もんばんに みせられる 💮。</p>
  <table class="modes">${rows}</table></div>
  <div class="info tr"><b>まぜまぜ ${W_SHU}</b>（2つ いじょう えらんでね）<div class="danpick">${ORDER.map(d=>`<button class="${MSEL.has(d)?'on2':''}" onclick="MSEL.has(${d})?MSEL.delete(${d}):MSEL.add(${d});training()">${d}</button>`).join('')}</div>
  <button class="big c4" ${sel.length<2?'disabled':''} onclick="playMix()">${sel.length<2?'2つ いじょう えらんでね':`${sel.join('・')}の${W_DAN}で スタート`}</button><div class="cleared-list">${mixDone}</div></div>
@@ -1619,31 +1662,32 @@ function training(back){if(back)TBACK=back;FV=null;stopBattle();playBgm('center'
  <button class="big c5" ${wk.length?'':'disabled'} onclick="startWeak()">にがてを れんしゅう</button></div>`}
 function playSingle(d,ty){let bs=[1,2,3,4,5,6,7,8,9];if(ty==='down')bs.reverse();if(ty==='rand')shuffle(bs);startTrain('d'+d+'-'+ty,`${danN(d)} ${TYPE_N[ty]}`,bs.map(b=>[d,b]))}
 function playMix(){const sel=ORDER.filter(d=>MSEL.has(d));const k='m-'+sel.slice().sort((a,b)=>a-b).join('.');let pool=[];sel.forEach(d=>{for(let b=1;b<=9;b++)pool.push([d,b])});shuffle(pool);startTrain(k,`まぜまぜ ${sel.join('・')}の${W_DAN}`,pool.slice(0,Math.min(20,pool.length)))}
-function startWeak(back){if(back)TBACK=back;const w=weakList().slice(0,12);if(!w.length)return training();startTrain('weak','にがて こくふく',shuffle(w.slice()))}
+// にがては まちがえた かずが おおいほど なんども でる（3かい いじょうは 2かい でる）
+function startWeak(back){if(back)TBACK=back;const w=weakList().slice(0,12);if(!w.length)return training();let qs=w.slice();w.forEach(([a,b])=>{if((S.miss[a+'x'+b]||0)>=3)qs.push([a,b])});startTrain('weak','にがて こくふく',shuffle(qs.slice(0,16)))}
 function qScreen(label,side){return `<div class="play tq"><div class="pane"><div class="top"><button class="back" onclick="quitTrain()">やめる</button><b>${label}</b><span id="tc" class="chip" style="background:#495057"></span></div>
  <div class="qbox" id="qb"><div class="qtop"><span id="qbn"></span></div><div id="q" class="q">…</div><div class="ansline"><span id="ql">=</span> <span id="ans" class="ans">？</span></div><div class="tbar"><i id="tbar"></i></div><div id="msg" class="msg"></div></div>${side||''}</div>
  <div class="pane">${keypad()}</div></div>`}
-function startTrain(k,label,qs,opt){FV=null;stopBattle();opt=opt||{};TR=Object.assign({k,label,qs,i:0,ok:0,time:opt.time!=null?opt.time:S.ttime||10,first:!(S.hm&&S.hm[k]!=null),t00:performance.now(),miss:0},opt);
+function startTrain(k,label,qs,opt){FV=null;stopBattle();opt=opt||{};TR=Object.assign({k,label,qs,holeL:new Set(qs.map(q=>q[0])).size>1,i:0,ok:0,time:opt.time!=null?opt.time:S.ttime||gateT(),first:!(S.hm&&S.hm[k]!=null),t00:performance.now(),miss:0},opt);
  $app.innerHTML=qScreen(label,TR.side);document.body.classList.add('playing');playBgm(opt.bgm||'route');fit();setTimeout(nextT,400)}
 function tSetMsg(t,c){const m=document.getElementById('msg');if(m){m.innerHTML=t;m.className='msg '+(c||'')}}
 function nextT(){if(!TR||!document.getElementById('q'))return;clearInterval(TR.iv);if(TR.i>=TR.qs.length)return endTrain();
- const [a,b]=TR.qs[TR.i],h=TR.hole?(Math.random()<.5?1:2):0;TR.q={a,b,hole:h,ans:h===1?a:h===2?b:a*b};INP='';showInp();
+ const [a,b]=TR.qs[TR.i],h=TR.hole?(TR.holeL&&Math.random()<.5?1:2):0;TR.q={a,b,hole:h,ans:h===1?a:h===2?b:a*b};INP='';showInp();
  document.getElementById('q').innerHTML=qHTML(TR.q);document.getElementById('ql').innerHTML=h?'<span class="hole">□</span> =':'=';document.getElementById('tc').textContent=`${TR.i+1} / ${TR.qs.length}`;tSetMsg('');
  TR.t0=performance.now();ONANS=tAnswer;const bar=document.getElementById('tbar');
  if(TR.time){const tl=TR.time*1000;TR.iv=setInterval(()=>{const r=1-(performance.now()-TR.t0)/tl;if(bar){bar.style.width=Math.max(0,r*100)+'%';bar.style.background=r>.5?'#51cf66':r>.25?'#fcc419':'#fa5252'}if(r<=0){clearInterval(TR.iv);ONANS=null;tFail('⏰ じかんぎれ！')}},50)}
  else if(bar){bar.style.width='100%';bar.style.background='#74c0fc';if(TR.watch)TR.iv=setInterval(()=>{const c=document.getElementById('tc');if(c)c.textContent=`${TR.i+1} / ${TR.qs.length}　⏱️ ${((performance.now()-TR.t00)/1000+TR.miss*3).toFixed(1)}`},100)}}
 function tAnswer(v){ONANS=null;clearInterval(TR.iv);const q=TR.q;
- if(v===q.ans){TR.ok++;S.okTotal=(S.okTotal||0)+1;let fx2='';if(TR.k==='weak'){const mk=q.a+'x'+q.b;if(S.miss[mk]){S.miss[mk]--;if(S.miss[mk]<=0){delete S.miss[mk];fx2=' こくふく！🎉'}}}
+ if(v===q.ans){TR.ok++;S.okTotal=(S.okTotal||0)+1;let fx2='';const mk=q.a+'x'+q.b;if(TR.k==='weak'&&S.miss&&S.miss[mk]){S.miss[mk]--;if(S.miss[mk]<=0){delete S.miss[mk];if(S.ms)delete S.ms[mk];if(S.mt)delete S.mt[mk];fx2=' こくふく！🎉'}}if(recOk(q.a,q.b)&&!fx2)fx2=' にがて こくふく！🎉';
   tSetMsg('⭕ せいかい！'+fx2,'good');beep(880,.06);setTimeout(()=>{TR.i++;nextT()},450)}
  else tFail('❌ ざんねん…')}
-function tFail(t){const q=TR.q;if(!TR.noMiss)recMiss(q.a,q.b);TR.miss++;tSetMsg(`${t}　${q.hole?`□ ＝ ${q.ans}（${q.a}×${q.b}＝${q.a*q.b}）`:`${q.a}×${q.b}＝${q.a*q.b}`}`,'bad');beep(200,.2);anim('qb','shake');setTimeout(()=>{TR.i++;nextT()},1500)}
+function tFail(t){const q=TR.q;if(!TR.noMiss)recMiss(q.a,q.b);TR.miss++;tSetMsg(`${t}　${q.hole?`□ ＝ ${q.ans}（${q.a}×${q.b}＝${q.a*q.b}）`:`${q.a}×${q.b}＝${q.a*q.b}`}`,'bad');beep(200,.2);anim('qb','shake');setTimeout(()=>{TR.i++;if(TR.stopOnMiss)TR.i=TR.qs.length;nextT()},1500)}
 function quitTrain(){const t=TR;clearInterval(t&&t.iv);ONANS=null;document.body.classList.remove('playing');if(t&&t.done)return t.done(-1,t.qs.length,0);training()}
 function endTrain(){clearInterval(TR.iv);ONANS=null;document.body.classList.remove('playing');const T=TR,ms=performance.now()-T.t00;if(T.done)return T.done(T.ok,T.qs.length,ms+T.miss*3000);
  const perfect=T.ok===T.qs.length,weak=T.k==='weak';let rw=[];
- if(perfect&&!weak){const prev=S.hm[T.k];if(prev==null||T.time<prev)S.hm[T.k]=T.time;if(T.first){const g=T.k.startsWith('m-')?300:150;S.gold+=g;S.items.gy=(S.items.gy||0)+1;rw.push(`💰 ${g}ゴールド`,'📄 がようし 1まい')}}
+ if(perfect&&!weak){const prev=S.hm[T.k];if(prev==null||T.time<prev)S.hm[T.k]=T.time;if(/^d\d-/.test(T.k)&&T.time){S.hg=S.hg||{};if(S.hg[T.k]==null||T.time<S.hg[T.k])S.hg[T.k]=T.time}if(T.first){const g=T.k.startsWith('m-')?300:150;S.gold+=g;S.items.gy=(S.items.gy||0)+1;rw.push(`💰 ${g}ゴールド`,'📄 がようし 1まい')}}
  const lead=partyMons()[0];let up='';if(lead&&T.ok){const g=T.ok*(3+Math.floor(lead.lv/4));lead.exp+=g;let lv0=lead.lv;while(lead.lv<LVMAX&&lead.exp>=needExp(lead.lv)){lead.exp-=needExp(lead.lv);lead.lv++;const mx=monMax(lead);lead.hp=Math.min(mx,lead.hp+Math.round(mx*.1))}if(lead.lv>=LVMAX)lead.exp=0;up=`<p>🐾 ${esc(lead.name)}も いっしょに ${W_SHU}！ けいけんち +${g}${lead.lv>lv0?`　⬆️ Lv${lead.lv}に なった！`:''}</p>`}
  save();if(perfect){MUS.cur=null;playBgm('win')}
- const gateMsg=(()=>{for(let i=1;i<=9;i++){const d=danOf(i);if(T.k.startsWith('d'+d+'-')&&gateOK(i)&&!S.flags['g'+i])return `<p><b>🚪 ${TOWNS[i].n}の もんばんに みせに いこう！</b></p>`}return ''})();
+ const gateMsg=(()=>{for(let i=1;i<=9;i++){const d=danOf(i);if(T.k.startsWith('d'+d+'-')&&gateReady(i)&&!gateOK(i))return `<p><b>🚪 ${TOWNS[i].n}の もんばんの さいごの テストに いこう！</b></p>`}return ''})();
  $app.innerHTML=`<div class="result"><h2 style="justify-content:center">${T.label}</h2>${perfect?`<div class="bighm">💮</div><h2 style="justify-content:center">ぜんぶ せいかい！ すごい！</h2>`:`<h2 style="justify-content:center">おつかれさま！</h2>`}
  <p style="font-size:1.4em">せいかい ${T.ok} / ${T.qs.length}　<small>（${T.time?T.time+'びょう':''}）</small></p>${rw.length?`<p>🎁 はじめての 💮 ごほうび：${rw.join('、')}</p>`:''}${up}${gateMsg}
  ${perfect||weak?'':'<p>ぜんぶ せいかいで 💮 だよ！</p>'}
@@ -1651,7 +1695,7 @@ function endTrain(){clearInterval(TR.iv);ONANS=null;document.body.classList.remo
  <button class="big c3" onclick="training()">📖 ${W_SHU}の リスト</button><button class="big" onclick="TBACK()">← もどる</button></div></div>`}
 // とびら・タイムアタック などで つかう
 function quizRun(o){let qs=[];for(let k=0;k<o.n;k++){const d=o.dans[Math.floor(Math.random()*o.dans.length)];qs.push([d,1+Math.floor(Math.random()*9)])}
- startTrain('quiz',o.title,qs,{time:o.time||0,hole:o.hole,done:o.done,watch:o.watch,noMiss:o.noMiss,bgm:o.bgm})}
+ startTrain('quiz',o.title,qs,{time:o.time||0,hole:o.hole,done:o.done,watch:o.watch,noMiss:o.noMiss,bgm:o.bgm,stopOnMiss:o.stopOnMiss})}
 
 /* --- ゲームコーナー --- */
 function learnedNow(){return learned(Math.min(9,S.badges+1))}
@@ -1725,7 +1769,7 @@ function shop(){const m=getMap(S.map),i=m.i,stock=['kizu','gy'].concat(i>=2?['ii
 function goal(){if(!S.mons.length)return `${SS()}の けんきゅうじょで なかまを かこう！`;
  if(S.cleared)return S.beaten.kking?'くくマスター！ ずかんを うめたり、にがてを こくふく しよう！':'くくのみやこの きたの「くくの とう」に のぼろう！';
  const b=S.badges;if(b>=9)return 'くくのみやこの くくマスターリーグに ちょうせん しよう！';
- if(b>=1&&!gateOK(b)){const d=danOf(b);const miss=['up','down','rand'].filter(t=>!hmOK('d'+d+'-'+t)).map(t=>TYPE_N[t]);return `📖 ${W_SHU}で ${danN(d)}の ${miss.join('・')}を 💮に して、${TOWNS[b].n}の もんばんに みせよう！`}
+ if(b>=1&&!gateOK(b)){const d=danOf(b);if(gateReady(b))return `🚪 ${TOWNS[b].n}の もんばんで さいごの テスト（${danN(d)} 9もん）に ごうかく しよう！`;const miss=['up','down','rand'].filter(t=>!hmOK('d'+d+'-'+t)).map(t=>TYPE_N[t]);return `📖 ${W_SHU}で ${danN(d)}の ${miss.join('・')}を ${gateT()}びょう いないで まちがえずに 💮に して、${TOWNS[b].n}の もんばんに みせよう！`}
  const n=b+1,T=TOWNS[n];
  if(n===3&&!S.flags.d3)return 'サンサンやまの どうくつで まぜまぜだんを とめよう！';
  if(n===6&&!S.flags.d6)return 'ナナいろいわまちの こうざんで ナナじいを たすけよう！';
@@ -1763,7 +1807,8 @@ function help(){$app.innerHTML=`<div class="top"><button class="back" onclick="w
  <p>✨ せいかいすると まほうゲージが たまる。いっぱいに なったら まほうの ボタンを おそう。</p>
  <p>🌿 くさむらでは、おえかきバトラーで かいた ${W_E}が やせいの モンスターに なって でてくるよ。どうろの ${W_DAN}の もんだいが でるよ。</p>
  <p>✏️ あいての HPが はんぶんより へったら「スケッチ」で なかまに できる。がようしを 1まい つかうよ。</p>
- <p>📖 ${W_SHU}で あがり・さがり・ランダムを ぜんぶ せいかいすると 💮！ まちの もんばんは、その まちの ${W_DAN}の 💮3つと ジムバッジを みせないと とおして くれないよ。</p>
+ <p>📖 ${W_SHU}で あがり・さがり・ランダムを ぜんぶ せいかいすると 💮！ まちの もんばんは、その まちの ${W_DAN}の 💮3つ（${gateT()}びょう いないで まちがい 0）と ジムバッジを みせて、さいごの 9もん テストに ごうかく しないと とおして くれないよ。</p>
+ <p>❌ まちがえると あいての こうげきが いたいよ！ こたえが でたら おぼえて、おなじ もんだいに もういちど こたえよう。ジムリーダーは 4かい まちがえると まけ。🏃 にげるのは もんだいに せいかい したときだけ。</p>
  <p>😈 まぜまぜだんは、ならった ${W_DAN}を ぜんぶ まぜて だしてくる！</p>
  <p>➕ センターで HPが ぜんかい。パソコンで なかまを いれかえ、しゅぎょうマシンで ${W_SHU}が できるよ。</p>
  <p>🏅 ${W_DAN}は 5→2→3→4→6→7→8→9→1 の じゅんばん。9この バッジで くくマスターリーグへ！</p>
@@ -1777,7 +1822,7 @@ function adult(msg){FV=null;loadLib();const R0=roster(),cnt=Array(10).fill(0),gc
  ${msg?`<div class="note ok">${msg}</div>`:''}
  <div class="info adm"><h3>⚙️ せってい</h3>
  <p class="sm">バトルの こたえる じかん（${W_SHU}の 💮には かんけい ありません）</p><div class="row">${[[1,'ふつう'],[1.5,'ゆっくり（×1.5）'],[2,'もっと ゆっくり（×2）']].map(([v,t])=>`<button class="${(SET.tmul||1)===v?'on2':''}" onclick="SET.tmul=${v};saveSet();adult()">${t}</button>`).join('')}</div>
- <p class="sm">まちの もんばんを とおる じょうけん：${W_SHU}の 💮を なんびょう いないで とったか</p><div class="row">${[10,7,5,3].map(v=>`<button class="${(SET.gateT||10)===v?'on2':''}" onclick="SET.gateT=${v};saveSet();adult()">${v}びょう いない</button>`).join('')}</div></div>
+ <p class="sm">まちの もんばんを とおる じょうけん：${W_SHU}の 💮（まちがい 0）と さいごの テストを 1もん なんびょう いないで こたえるか（はじめは 5びょう）</p><div class="row">${[10,7,5,3].map(v=>`<button class="${gateT()===v?'on2':''}" onclick="SET.gateT=${v};saveSet();adult()">${v}びょう いない</button>`).join('')}</div></div>
  <div class="info adm"><h3>📊 ${W_SHU}の きろく</h3><table class="rt"><tr><th>${W_DAN}</th><th>あがり</th><th>さがり</th><th>ランダム</th></tr>${ORDER.map(d=>`<tr><td>${d}</td>${['up','down','rand'].map(t=>`<td>${hm['d'+d+'-'+t]!=null?'💮 '+hm['d'+d+'-'+t]+'びょう':'—'}</td>`).join('')}</tr>`).join('')}</table>
  <p class="sm">よく まちがえる もんだい：${miss.length?miss.map(([k,v])=>k.replace('x','×')+'（'+v+'）').join('、'):'なし'}</p></div>
  <div class="info adm">
